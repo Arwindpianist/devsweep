@@ -1,13 +1,14 @@
 import { CopyCommand } from "@/components/CopyCommand";
+import { CRATES_IO_URL } from "@/lib/demo-data";
 
 const COMMANDS = [
   {
-    label: "Windows / macOS / Linux (from Git)",
-    command: "cargo install --git https://github.com/arwindpianist/devsweep",
+    label: "crates.io (recommended)",
+    command: "cargo install rdevsweep",
   },
   {
-    label: "crates.io",
-    command: "cargo install devsweep",
+    label: "Windows / macOS / Linux (from Git)",
+    command: "cargo install --git https://github.com/arwindpianist/devsweep",
   },
   {
     label: "From source (release binary)",
@@ -15,8 +16,8 @@ const COMMANDS = [
       "git clone https://github.com/arwindpianist/devsweep.git && cd devsweep && cargo build --release",
   },
   {
-    label: "Run TUI after install",
-    command: "devsweep",
+    label: "Run the installed binary",
+    command: "devsweep --help",
   },
 ];
 
@@ -31,8 +32,17 @@ export function Install() {
           Native Rust binary
         </h2>
         <p className="mt-3 max-w-xl text-muted">
-          Run on your machine for real filesystem scans. Copy a command and open
-          the TUI with <span className="font-mono text-text">devsweep</span>.
+          Install the{" "}
+          <a
+            href={CRATES_IO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-accent hover:underline"
+          >
+            rdevsweep
+          </a>{" "}
+          crate from crates.io. It provides the{" "}
+          <span className="font-mono text-text">devsweep</span> CLI/TUI binary.
         </p>
 
         <div className="mt-10 grid gap-5">

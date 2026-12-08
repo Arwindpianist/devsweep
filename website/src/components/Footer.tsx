@@ -1,6 +1,7 @@
 import { ShareLinks } from "@/components/ShareLinks";
 import {
   CONTACT_EMAIL,
+  CRATES_IO_URL,
   GITHUB_URL,
   ORG_NAME,
   ORG_URL,
@@ -56,6 +57,14 @@ export function Footer() {
               className="hover:text-text"
             >
               GitHub repository
+            </a>
+            <a
+              href={CRATES_IO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-text"
+            >
+              crates.io/crates/rdevsweep
             </a>
             <a href="#playground" className="hover:text-text">
               Live playground

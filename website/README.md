@@ -23,6 +23,13 @@ Find and reclaim heavy build caches — `node_modules`, `target`, `.next`, `dist
 ## Install
 
 ```bash
+cargo install rdevsweep
+devsweep --help
+```
+
+The crates.io package is [`rdevsweep`](https://crates.io/crates/rdevsweep); it installs the `devsweep` binary.
+
+```bash
 git clone https://github.com/arwindpianist/devsweep.git
 cd devsweep
 cargo build --release
