@@ -1,18 +1,23 @@
 [package]
-name = "devsweep"
+name = "rdevsweep"
 version = "0.1.0"
-edition = "2024"
+edition = "2021"
 authors = [
     "Arwin Kumar Sivakumar <arwin@arwindpianist.com>",
     "Arwindpianist Multimedia & Consulting (ADPMC)",
 ]
-description = "Fast parallel TUI & CLI developer artifact sweeper by Arwindpianist Multimedia & Consulting (ADPMC)"
+description = "Fast parallel TUI and CLI developer artifact sweeper by Arwindpianist Multimedia & Consulting (ADPMC)"
 homepage = "https://devsweep.arwindpianist.com"
 repository = "https://github.com/arwindpianist/devsweep"
-license = "MIT"
 readme = "README.md"
+license = "MIT"
 keywords = ["cli", "tui", "ratatui", "cleanup", "disk-space"]
 categories = ["command-line-utilities", "development-tools"]
+exclude = ["website/", "assets/screenshots/"]
+
+[[bin]]
+name = "devsweep"
+path = "src/main.rs"
 
 [dependencies]
 ab_glyph = "0.2"

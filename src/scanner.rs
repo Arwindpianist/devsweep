@@ -319,16 +319,18 @@ fn size_one(
     cache: &mut SizeCache,
 ) -> Result<(ArtifactMatch, bool)> {
     let mtime = mtime_secs(&c.path).unwrap_or(0);
-    if use_cache && let Some(size) = cache.lookup(&c.path, mtime) {
-        return Ok((
-            ArtifactMatch {
-                path: c.path.clone(),
-                kind: c.kind,
-                size_bytes: size,
-                age_days: c.age_days,
-            },
-            true,
-        ));
+    if use_cache {
+        if let Some(size) = cache.lookup(&c.path, mtime) {
+            return Ok((
+                ArtifactMatch {
+                    path: c.path.clone(),
+                    kind: c.kind,
+                    size_bytes: size,
+                    age_days: c.age_days,
+                },
+                true,
+            ));
+        }
     }
 
     let size_bytes =
@@ -353,17 +355,19 @@ fn size_one_readonly(
     cache: &SizeCache,
 ) -> Result<(ArtifactMatch, bool, u64)> {
     let mtime = mtime_secs(&c.path).unwrap_or(0);
-    if use_cache && let Some(size) = cache.lookup(&c.path, mtime) {
-        return Ok((
-            ArtifactMatch {
-                path: c.path.clone(),
-                kind: c.kind,
-                size_bytes: size,
-                age_days: c.age_days,
-            },
-            true,
-            mtime,
-        ));
+    if use_cache {
+        if let Some(size) = cache.lookup(&c.path, mtime) {
+            return Ok((
+                ArtifactMatch {
+                    path: c.path.clone(),
+                    kind: c.kind,
+                    size_bytes: size,
+                    age_days: c.age_days,
+                },
+                true,
+                mtime,
+            ));
+        }
     }
 
     let size_bytes = dir_size_parallel(&c.path)

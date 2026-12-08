@@ -363,10 +363,10 @@ impl FolderPicker {
     }
 
     fn toggle_mark_selected(&mut self) {
-        if let Some(path) = self.selected_path()
-            && !self.marked.remove(&path)
-        {
-            self.marked.insert(path);
+        if let Some(path) = self.selected_path() {
+            if !self.marked.remove(&path) {
+                self.marked.insert(path);
+            }
         }
     }
 
@@ -455,17 +455,19 @@ fn run_app(
 
         if app.job.is_some() {
             app.poll_job()?;
-            if event::poll(Duration::from_millis(80)).unwrap_or(false)
-                && let Ok(Event::Key(key)) = event::read()
-                && key.kind == KeyEventKind::Press
-            {
-                if matches!(key.code, KeyCode::Char('P') | KeyCode::F(12)) {
-                    app.pending_screenshot = true;
-                } else if matches!(key.code, KeyCode::Char('q') | KeyCode::Esc)
-                    && let Mode::Loading(LoadingView { kind, .. }) = &app.mode
-                    && matches!(kind, LoadingKind::Scanning | LoadingKind::Rescanning)
-                {
-                    app.cancel_job();
+            if event::poll(Duration::from_millis(80)).unwrap_or(false) {
+                if let Ok(Event::Key(key)) = event::read() {
+                    if key.kind == KeyEventKind::Press {
+                        if matches!(key.code, KeyCode::Char('P') | KeyCode::F(12)) {
+                            app.pending_screenshot = true;
+                        } else if matches!(key.code, KeyCode::Char('q') | KeyCode::Esc) {
+                            if let Mode::Loading(LoadingView { kind, .. }) = &app.mode {
+                                if matches!(kind, LoadingKind::Scanning | LoadingKind::Rescanning) {
+                                    app.cancel_job();
+                                }
+                            }
+                        }
+                    }
                 }
             }
             continue;
@@ -1414,10 +1416,10 @@ impl App {
             }
             KeyCode::Char('a') => {
                 let mut roots: Vec<PathBuf> = self.picker.marked.iter().cloned().collect();
-                if roots.is_empty()
-                    && let Some(cwd) = &self.picker.cwd
-                {
-                    roots.push(cwd.clone());
+                if roots.is_empty() {
+                    if let Some(cwd) = &self.picker.cwd {
+                        roots.push(cwd.clone());
+                    }
                 }
                 if roots.is_empty() {
                     self.status = Some((
@@ -2830,12 +2832,12 @@ fn join_roots(roots: &[PathBuf]) -> String {
 
 fn project_label(project: &Path, roots: &[PathBuf]) -> String {
     for root in roots {
-        if let Ok(canon_root) = std::fs::canonicalize(root)
-            && let Ok(rel) = project.strip_prefix(&canon_root)
-        {
-            let s = rel.display().to_string();
-            if !s.is_empty() {
-                return s;
+        if let Ok(canon_root) = std::fs::canonicalize(root) {
+            if let Ok(rel) = project.strip_prefix(&canon_root) {
+                let s = rel.display().to_string();
+                if !s.is_empty() {
+                    return s;
+                }
             }
         }
         if let Ok(rel) = project.strip_prefix(root) {

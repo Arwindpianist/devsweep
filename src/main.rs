@@ -12,7 +12,7 @@ mod tui;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use anyhow::{Context, Result, bail};
+use anyhow::{bail, Context, Result};
 use clap::Parser;
 
 use cleaner::DeleteMode;
@@ -163,15 +163,15 @@ fn run() -> Result<()> {
         let _ = config::save_config(&cfg);
     }
 
-    if cfg.scan_mode == ScanMode::Parallel
-        && let Some(warn) = cfg.scan_mode.warning()
-    {
-        eprintln!("note: {warn}");
+    if cfg.scan_mode == ScanMode::Parallel {
+        if let Some(warn) = cfg.scan_mode.warning() {
+            eprintln!("note: {warn}");
+        }
     }
-    if cfg.delete_mode == DeleteMode::Parallel
-        && let Some(warn) = cfg.delete_mode.warning()
-    {
-        eprintln!("note: {warn}");
+    if cfg.delete_mode == DeleteMode::Parallel {
+        if let Some(warn) = cfg.delete_mode.warning() {
+            eprintln!("note: {warn}");
+        }
     }
 
     let min_days = if cli.all { 0 } else { cli.min_days };

@@ -1,8 +1,14 @@
 # devsweep
 
+[![crates.io](https://img.shields.io/crates/v/rdevsweep.svg)](https://crates.io/crates/rdevsweep)
+[![docs.rs](https://docs.rs/rdevsweep/badge.svg)](https://docs.rs/rdevsweep)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 **Fast parallel TUI & CLI developer artifact sweeper** by [Arwindpianist Multimedia & Consulting (ADPMC)](https://devsweep.arwindpianist.com).
 
 Find and reclaim heavy build caches — `node_modules`, `target`, `.next`, `dist`/`build`, `.turbo`, `.cache` — with age gates, size caching, and Single/Parallel scan & delete modes.
+
+> **Crate name:** [`rdevsweep`](https://crates.io/crates/rdevsweep) on crates.io (the `devsweep` crate name was already taken). Installing the crate provides the **`devsweep`** binary.
 
 ![Hub overview](assets/screenshots/overview.png)
 
@@ -21,6 +27,17 @@ Find and reclaim heavy build caches — `node_modules`, `target`, `.next`, `dist
 - CLI modes: `--dry-run`, `--json`, `--clean`, `--yes`
 
 ## Install
+
+### From crates.io
+
+```bash
+cargo install rdevsweep
+devsweep --help
+```
+
+This installs the `devsweep` executable (not `rdevsweep`).
+
+### From source
 
 ```bash
 git clone https://github.com/arwindpianist/devsweep.git
@@ -108,3 +125,4 @@ MIT © 2026 Arwindpianist Multimedia & Consulting
 - Arwin Kumar Sivakumar — [arwin@arwindpianist.com](mailto:arwin@arwindpianist.com)
 - Homepage: [https://devsweep.arwindpianist.com](https://devsweep.arwindpianist.com)
 - Repository: [https://github.com/arwindpianist/devsweep](https://github.com/arwindpianist/devsweep)
+- crates.io: [https://crates.io/crates/rdevsweep](https://crates.io/crates/rdevsweep)
