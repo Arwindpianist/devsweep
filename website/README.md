@@ -1,0 +1,110 @@
+# devsweep
+
+**Fast parallel TUI & CLI developer artifact sweeper** by [Arwindpianist Multimedia & Consulting (ADPMC)](https://devsweep.arwindpianist.com).
+
+Find and reclaim heavy build caches — `node_modules`, `target`, `.next`, `dist`/`build`, `.turbo`, `.cache` — with age gates, size caching, and Single/Parallel scan & delete modes.
+
+![Hub overview](assets/screenshots/overview.png)
+
+![Project tree](assets/screenshots/tree-view.png)
+
+![Delete confirmation](assets/screenshots/confirm-modal.png)
+
+## Features
+
+- Interactive TUI hub, folder browser, project-grouped artifact tree
+- Single or Parallel scan (`walkdir` vs `jwalk` + `rayon`) with persisted preference
+- Single or Parallel delete with live progress, failure isolation, and timing
+- On-disk size cache keyed by path + mtime
+- Whole-PC scan option (with confirmation warning)
+- Built-in PNG screenshots (`P` / `F12`) rendered from the live TUI buffer
+- CLI modes: `--dry-run`, `--json`, `--clean`, `--yes`
+
+## Install
+
+```bash
+git clone https://github.com/arwindpianist/devsweep.git
+cd devsweep
+cargo build --release
+```
+
+Binary: `target/release/devsweep` (`.exe` on Windows)
+
+```bash
+cargo run --release
+```
+
+## Quick start
+
+```bash
+cargo run
+```
+
+Opens the hub. Browse folders (`b`), mark roots (`Space`), scan (`s` / Enter on Scan), then delete selected artifacts.
+
+```bash
+cargo run -- --scan-mode parallel --all C:\Users\you\projects
+cargo run -- --delete-mode parallel --yes --min-days 30 D:\old
+cargo run -- --dry-run --json .
+cargo run -- --demo-screenshots
+```
+
+### Detected artifacts
+
+| Kind | Condition |
+|------|-----------|
+| `node_modules` | Parent contains `package.json` |
+| `.next` | Next.js build output |
+| `target` | Parent contains `Cargo.toml` |
+| `dist` / `build` | Parent contains `package.json` or `pyproject.toml` |
+| `.turbo` / `.cache` | Cache directories |
+
+Traversal skips `.git` and does not descend into matched artifact folders.
+
+## CLI flags
+
+| Flag | Meaning |
+|------|---------|
+| `--all` | Include recently modified projects |
+| `--min-days N` | Age gate (default 14) |
+| `--scan-mode single\|parallel` | Walk strategy |
+| `--delete-mode single\|parallel` | Delete strategy |
+| `--no-cache` | Disable size cache |
+| `--dry-run` | Print table only |
+| `--json` | JSON summary |
+| `--yes` | Delete every match |
+| `--clean` | inquire prompts (non-TUI) |
+| `--tui` | Force the Terminal UI |
+| `--demo-screenshots` | Export marketing PNGs to `assets/screenshots/` |
+
+Config persists under `%LOCALAPPDATA%\devsweep\` (Windows) / platform data dir.
+
+## Screenshots
+
+In the TUI, press **`P`** or **`F12`** to save a crisp PNG of the current screen to `assets/screenshots/`.
+
+Regenerate marketing shots:
+
+```bash
+cargo run -- --demo-screenshots
+```
+
+Produces `overview.png`, `tree-view.png`, and `confirm-modal.png`.
+
+## Performance notes
+
+- **Single** scan/delete — safer on low-core machines and busy disks/antivirus
+- **Parallel** — faster on multi-core systems with fast SSDs; increases concurrent I/O and AV load
+
+Rough local timings vary by tree size and disk; use Parallel when your machine can absorb the I/O spike.
+
+## License
+
+MIT © 2026 Arwindpianist Multimedia & Consulting
+
+## Contact
+
+- **Arwindpianist Multimedia & Consulting (ADPMC)**
+- Arwin Kumar Sivakumar — [arwin@arwindpianist.com](mailto:arwin@arwindpianist.com)
+- Homepage: [https://devsweep.arwindpianist.com](https://devsweep.arwindpianist.com)
+- Repository: [https://github.com/arwindpianist/devsweep](https://github.com/arwindpianist/devsweep)
