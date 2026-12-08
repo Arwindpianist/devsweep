@@ -1,6 +1,6 @@
 [package]
 name = "rdevsweep"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 authors = [
     "Arwin Kumar Sivakumar <arwin@arwindpianist.com>",
@@ -15,9 +15,17 @@ keywords = ["cli", "tui", "ratatui", "cleanup", "disk-space"]
 categories = ["command-line-utilities", "development-tools"]
 exclude = ["website/", "assets/screenshots/"]
 
+[lib]
+name = "rdevsweep"
+path = "src/lib.rs"
+
 [[bin]]
 name = "devsweep"
 path = "src/main.rs"
+
+[package.metadata.docs.rs]
+all-features = true
+targets = ["x86_64-unknown-linux-gnu"]
 
 [dependencies]
 ab_glyph = "0.2"

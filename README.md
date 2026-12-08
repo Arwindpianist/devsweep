@@ -1,7 +1,7 @@
 # devsweep
 
 [![crates.io](https://img.shields.io/crates/v/rdevsweep.svg)](https://crates.io/crates/rdevsweep)
-[![docs.rs](https://docs.rs/rdevsweep/badge.svg)](https://docs.rs/rdevsweep)
+[![docs.rs](https://docs.rs/rdevsweep/badge.svg)](https://docs.rs/rdevsweep/latest/rdevsweep/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **Fast parallel TUI & CLI developer artifact sweeper** by [Arwindpianist Multimedia & Consulting (ADPMC)](https://devsweep.arwindpianist.com).
