@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CRATES_BADGE_URL, CRATES_IO_URL } from "@/lib/crates";
 import { GITHUB_URL } from "@/lib/demo-data";
 
 const LINKS = [
@@ -35,6 +36,22 @@ export function Nav() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <a
+            href={CRATES_IO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden min-h-11 items-center sm:inline-flex"
+            title="Latest version on crates.io"
+          >
+            {/* Live shield — updates from crates.io without redeploys */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={CRATES_BADGE_URL}
+              alt="crates.io version"
+              className="h-5"
+              height={20}
+            />
+          </a>
           <a
             href={GITHUB_URL}
             target="_blank"

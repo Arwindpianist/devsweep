@@ -1,7 +1,8 @@
 # devsweep
 
 [![crates.io](https://img.shields.io/crates/v/rdevsweep.svg)](https://crates.io/crates/rdevsweep)
-[![docs.rs](https://docs.rs/rdevsweep/badge.svg)](https://docs.rs/rdevsweep/latest/rdevsweep/)
+[![docs.rs](https://img.shields.io/docsrs/rdevsweep)](https://docs.rs/rdevsweep/latest/rdevsweep/)
+[![downloads](https://img.shields.io/crates/d/rdevsweep.svg)](https://crates.io/crates/rdevsweep)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **Fast parallel TUI & CLI developer artifact sweeper** by [Arwindpianist Multimedia & Consulting (ADPMC)](https://devsweep.arwindpianist.com).
@@ -9,6 +10,8 @@
 Find and reclaim heavy build caches — `node_modules`, `target`, `.next`, `dist`/`build`, `.turbo`, `.cache` — with age gates, size caching, and Single/Parallel scan & delete modes.
 
 > **Crate name:** [`rdevsweep`](https://crates.io/crates/rdevsweep) on crates.io (the `devsweep` crate name was already taken). Installing the crate provides the **`devsweep`** binary.
+>
+> Version badges above track [crates.io](https://crates.io/crates/rdevsweep) automatically — no manual README bumps after each release.
 
 ![Hub overview](https://raw.githubusercontent.com/Arwindpianist/devsweep/main/assets/screenshots/overview.png)
 

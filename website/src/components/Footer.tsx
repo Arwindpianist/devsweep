@@ -1,4 +1,5 @@
 import { ShareLinks } from "@/components/ShareLinks";
+import { CRATES_BADGE_URL, CRATES_IO_URL } from "@/lib/crates";
 import {
   CONTACT_EMAIL,
   GITHUB_URL,
@@ -36,6 +37,21 @@ export function Footer() {
                 {CONTACT_EMAIL}
               </a>
             </p>
+            <a
+              href={CRATES_IO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex"
+              title="Latest version on crates.io"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={CRATES_BADGE_URL}
+                alt="crates.io version"
+                className="h-5"
+                height={20}
+              />
+            </a>
           </div>
           <div className="flex flex-col gap-2 text-sm text-muted">
             <a href={SITE_URL} className="hover:text-text">
@@ -56,6 +72,14 @@ export function Footer() {
               className="hover:text-text"
             >
               GitHub repository
+            </a>
+            <a
+              href={CRATES_IO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-text"
+            >
+              crates.io/crates/rdevsweep
             </a>
             <a href="#playground" className="hover:text-text">
               Live playground

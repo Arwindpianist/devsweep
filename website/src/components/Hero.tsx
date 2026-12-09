@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { CrateVersionBadge } from "@/components/CrateVersionBadge";
 import { GITHUB_URL } from "@/lib/demo-data";
 
 export function Hero() {
@@ -22,6 +23,9 @@ export function Hero() {
             <span className="font-mono text-text">target</span>, and build caches
             with a fast Rust TUI.
           </p>
+          <div className="mt-6">
+            <CrateVersionBadge />
+          </div>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <a
               href={GITHUB_URL}
