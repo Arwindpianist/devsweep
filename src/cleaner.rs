@@ -2,13 +2,13 @@
 
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::mpsc::Sender;
+use std::sync::Mutex;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use anyhow::{Result, bail};
+use anyhow::{bail, Result};
 use clap::ValueEnum;
 use inquire::{Confirm, MultiSelect};
 use rayon::prelude::*;
@@ -377,10 +377,10 @@ fn dir_size_lossy(path: &Path) -> u64 {
         .into_iter()
         .flatten()
     {
-        if entry.file_type().is_file()
-            && let Ok(meta) = entry.metadata()
-        {
-            total += meta.len();
+        if entry.file_type().is_file() {
+            if let Ok(meta) = entry.metadata() {
+                total += meta.len();
+            }
         }
     }
     total

@@ -1,14 +1,23 @@
 # devsweep
 
+[![crates.io](https://img.shields.io/crates/v/rdevsweep.svg)](https://crates.io/crates/rdevsweep)
+[![docs.rs](https://img.shields.io/docsrs/rdevsweep)](https://docs.rs/rdevsweep/latest/rdevsweep/)
+[![downloads](https://img.shields.io/crates/d/rdevsweep.svg)](https://crates.io/crates/rdevsweep)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 **Fast parallel TUI & CLI developer artifact sweeper** by [Arwindpianist Multimedia & Consulting (ADPMC)](https://devsweep.arwindpianist.com).
 
 Find and reclaim heavy build caches — `node_modules`, `target`, `.next`, `dist`/`build`, `.turbo`, `.cache` — with age gates, size caching, and Single/Parallel scan & delete modes.
 
-![Hub overview](assets/screenshots/overview.png)
+> **Crate name:** [`rdevsweep`](https://crates.io/crates/rdevsweep) on crates.io (the `devsweep` crate name was already taken). Installing the crate provides the **`devsweep`** binary.
+>
+> Version badges above track [crates.io](https://crates.io/crates/rdevsweep) automatically — no manual README bumps after each release.
 
-![Project tree](assets/screenshots/tree-view.png)
+![Hub overview](https://raw.githubusercontent.com/Arwindpianist/devsweep/main/assets/screenshots/overview.png)
 
-![Delete confirmation](assets/screenshots/confirm-modal.png)
+![Project tree](https://raw.githubusercontent.com/Arwindpianist/devsweep/main/assets/screenshots/tree-view.png)
+
+![Delete confirmation](https://raw.githubusercontent.com/Arwindpianist/devsweep/main/assets/screenshots/confirm-modal.png)
 
 ## Features
 
@@ -22,6 +31,17 @@ Find and reclaim heavy build caches — `node_modules`, `target`, `.next`, `dist
 
 ## Install
 
+### From crates.io
+
+```bash
+cargo install rdevsweep
+devsweep --help
+```
+
+This installs the `devsweep` executable (not `rdevsweep`).
+
+### From source
+
 ```bash
 git clone https://github.com/arwindpianist/devsweep.git
 cd devsweep
@@ -32,22 +52,27 @@ Binary: `target/release/devsweep` (`.exe` on Windows)
 
 ```bash
 cargo run --release
+# or after install:
+devsweep
 ```
 
 ## Quick start
 
 ```bash
-cargo run
+devsweep
 ```
 
 Opens the hub. Browse folders (`b`), mark roots (`Space`), scan (`s` / Enter on Scan), then delete selected artifacts.
 
 ```bash
-cargo run -- --scan-mode parallel --all C:\Users\you\projects
-cargo run -- --delete-mode parallel --yes --min-days 30 D:\old
-cargo run -- --dry-run --json .
-cargo run -- --demo-screenshots
+devsweep --scan-mode parallel --all C:\Users\you\projects
+devsweep --delete-mode parallel --yes --min-days 30 D:\old
+devsweep --dry-run .
+devsweep --json .
+devsweep --demo-screenshots
 ```
+
+`--scan-mode` / `--delete-mode` on the CLI apply to the current run only. Use the TUI toggles (`p` / `D`) to persist preferences.
 
 ### Detected artifacts
 
@@ -86,10 +111,10 @@ In the TUI, press **`P`** or **`F12`** to save a crisp PNG of the current screen
 Regenerate marketing shots:
 
 ```bash
-cargo run -- --demo-screenshots
+devsweep --demo-screenshots
 ```
 
-Produces `overview.png`, `tree-view.png`, and `confirm-modal.png`.
+Writes `overview.png`, `tree-view.png`, and `confirm-modal.png` under `./assets/screenshots/` (current working directory), not the cargo registry cache.
 
 ## Performance notes
 
@@ -108,3 +133,4 @@ MIT © 2026 Arwindpianist Multimedia & Consulting
 - Arwin Kumar Sivakumar — [arwin@arwindpianist.com](mailto:arwin@arwindpianist.com)
 - Homepage: [https://devsweep.arwindpianist.com](https://devsweep.arwindpianist.com)
 - Repository: [https://github.com/arwindpianist/devsweep](https://github.com/arwindpianist/devsweep)
+- crates.io: [https://crates.io/crates/rdevsweep](https://crates.io/crates/rdevsweep)

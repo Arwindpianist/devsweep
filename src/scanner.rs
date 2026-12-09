@@ -142,6 +142,7 @@ pub fn scan(roots: &[PathBuf], opts: &ScanOptions) -> Result<ScanReport> {
             ScanMode::Parallel => discover_parallel(root.as_path(), opts, &mut found)?,
         }
     }
+    let found = dedupe_found(found);
 
     let (sized, hits, misses) = size_artifacts(&found, opts.mode, opts.use_cache, &mut cache)?;
 
@@ -319,16 +320,18 @@ fn size_one(
     cache: &mut SizeCache,
 ) -> Result<(ArtifactMatch, bool)> {
     let mtime = mtime_secs(&c.path).unwrap_or(0);
-    if use_cache && let Some(size) = cache.lookup(&c.path, mtime) {
-        return Ok((
-            ArtifactMatch {
-                path: c.path.clone(),
-                kind: c.kind,
-                size_bytes: size,
-                age_days: c.age_days,
-            },
-            true,
-        ));
+    if use_cache {
+        if let Some(size) = cache.lookup(&c.path, mtime) {
+            return Ok((
+                ArtifactMatch {
+                    path: c.path.clone(),
+                    kind: c.kind,
+                    size_bytes: size,
+                    age_days: c.age_days,
+                },
+                true,
+            ));
+        }
     }
 
     let size_bytes =
@@ -353,17 +356,19 @@ fn size_one_readonly(
     cache: &SizeCache,
 ) -> Result<(ArtifactMatch, bool, u64)> {
     let mtime = mtime_secs(&c.path).unwrap_or(0);
-    if use_cache && let Some(size) = cache.lookup(&c.path, mtime) {
-        return Ok((
-            ArtifactMatch {
-                path: c.path.clone(),
-                kind: c.kind,
-                size_bytes: size,
-                age_days: c.age_days,
-            },
-            true,
-            mtime,
-        ));
+    if use_cache {
+        if let Some(size) = cache.lookup(&c.path, mtime) {
+            return Ok((
+                ArtifactMatch {
+                    path: c.path.clone(),
+                    kind: c.kind,
+                    size_bytes: size,
+                    age_days: c.age_days,
+                },
+                true,
+                mtime,
+            ));
+        }
     }
 
     let size_bytes = dir_size_parallel(&c.path)
@@ -380,24 +385,81 @@ fn size_one_readonly(
     ))
 }
 
+fn dedupe_found(found: Vec<(PathBuf, ArtifactKind, u64)>) -> Vec<(PathBuf, ArtifactKind, u64)> {
+    use std::collections::HashSet;
+    let mut seen = HashSet::new();
+    let mut out = Vec::with_capacity(found.len());
+    for (path, kind, age) in found {
+        let key = fs::canonicalize(&path).unwrap_or_else(|_| path.clone());
+        if seen.insert(key) {
+            out.push((path, kind, age));
+        }
+    }
+    out
+}
+
 fn classify_artifact(path: &Path) -> Option<ArtifactKind> {
     let name = path.file_name()?.to_str()?;
     let parent = path.parent()?;
 
+    if is_protected_cache_path(path) {
+        return None;
+    }
+
     match name {
         "node_modules" if parent.join("package.json").is_file() => Some(ArtifactKind::NodeModules),
-        ".next" => Some(ArtifactKind::Next),
+        ".next" if is_next_project(parent) => Some(ArtifactKind::Next),
         "target" if parent.join("Cargo.toml").is_file() => Some(ArtifactKind::Target),
         "dist" if is_js_or_python_project(parent) => Some(ArtifactKind::Dist),
         "build" if is_js_or_python_project(parent) => Some(ArtifactKind::Build),
-        ".turbo" => Some(ArtifactKind::Turbo),
-        ".cache" => Some(ArtifactKind::Cache),
+        ".turbo" if is_turbo_project(parent) => Some(ArtifactKind::Turbo),
+        ".cache" if is_js_or_python_project(parent) => Some(ArtifactKind::Cache),
         _ => None,
     }
 }
 
 fn is_js_or_python_project(dir: &Path) -> bool {
     dir.join("package.json").is_file() || dir.join("pyproject.toml").is_file()
+}
+
+fn is_next_project(dir: &Path) -> bool {
+    dir.join("package.json").is_file()
+        || dir.join("next.config.js").is_file()
+        || dir.join("next.config.mjs").is_file()
+        || dir.join("next.config.ts").is_file()
+        || dir.join("next.config.cjs").is_file()
+}
+
+fn is_turbo_project(dir: &Path) -> bool {
+    dir.join("package.json").is_file() || dir.join("turbo.json").is_file()
+}
+
+/// Refuse home/system cache roots that are not project-local.
+fn is_protected_cache_path(path: &Path) -> bool {
+    let name = path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or_default();
+    if !matches!(name, ".cache" | "Caches" | "cache") {
+        return false;
+    }
+
+    if let Some(home) = directories_next::BaseDirs::new().map(|d| d.home_dir().to_path_buf()) {
+        if path == home.join(".cache") || path == home.join("Library").join("Caches") {
+            return true;
+        }
+        if let Ok(canon) = fs::canonicalize(path) {
+            if canon == home.join(".cache") || canon == home.join("Library").join("Caches") {
+                return true;
+            }
+        }
+    }
+
+    // Absolute Unix system caches.
+    matches!(
+        path.to_string_lossy().as_ref(),
+        "/var/cache" | "/var/tmp" | "/tmp"
+    )
 }
 
 fn artifact_age_days(path: &Path) -> Result<u64> {
@@ -484,6 +546,56 @@ mod tests {
             classify_artifact(&dir.join("node_modules")),
             Some(ArtifactKind::NodeModules)
         );
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn ignores_stray_next_and_cache_without_project_markers() {
+        let dir = std::env::temp_dir().join("devsweep_test_stray");
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(dir.join(".next")).unwrap();
+        fs::create_dir_all(dir.join(".cache")).unwrap();
+        fs::create_dir_all(dir.join(".turbo")).unwrap();
+        assert!(classify_artifact(&dir.join(".next")).is_none());
+        assert!(classify_artifact(&dir.join(".cache")).is_none());
+        assert!(classify_artifact(&dir.join(".turbo")).is_none());
+
+        File::create(dir.join("package.json"))
+            .unwrap()
+            .write_all(b"{}")
+            .unwrap();
+        assert_eq!(
+            classify_artifact(&dir.join(".next")),
+            Some(ArtifactKind::Next)
+        );
+        assert_eq!(
+            classify_artifact(&dir.join(".cache")),
+            Some(ArtifactKind::Cache)
+        );
+        assert_eq!(
+            classify_artifact(&dir.join(".turbo")),
+            Some(ArtifactKind::Turbo)
+        );
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn dedupes_overlapping_paths() {
+        let dir = std::env::temp_dir().join("devsweep_test_dedupe");
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let a = dir.join("proj").join("node_modules");
+        fs::create_dir_all(&a).unwrap();
+        File::create(dir.join("proj").join("package.json"))
+            .unwrap()
+            .write_all(b"{}")
+            .unwrap();
+        let found = vec![
+            (a.clone(), ArtifactKind::NodeModules, 10),
+            (a.clone(), ArtifactKind::NodeModules, 10),
+        ];
+        let deduped = dedupe_found(found);
+        assert_eq!(deduped.len(), 1);
         let _ = fs::remove_dir_all(&dir);
     }
 

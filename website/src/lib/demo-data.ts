@@ -111,7 +111,7 @@ export function mergeProfiles(
 export const GITHUB_URL = "https://github.com/arwindpianist/devsweep";
 export const SITE_URL = "https://devsweep.arwindpianist.com";
 export const ORG_URL = "https://arwindpianist.com/";
-export const CRATES_IO_URL = "https://crates.io/crates/rdevsweep";
+export { CRATES_IO_URL, CRATE_NAME } from "@/lib/crates";
 export const CONTACT_EMAIL = "arwin@arwindpianist.com";
 export const ORG_NAME = "Arwindpianist Multimedia & Consulting (ADPMC)";
 
