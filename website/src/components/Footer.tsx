@@ -2,6 +2,7 @@ import { ShareLinks } from "@/components/ShareLinks";
 import { CRATES_BADGE_URL, CRATES_IO_URL } from "@/lib/crates";
 import {
   CONTACT_EMAIL,
+  CRATES_IO_URL,
   GITHUB_URL,
   ORG_NAME,
   ORG_URL,

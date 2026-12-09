@@ -124,10 +124,18 @@ export function shareUrls(url: string = SITE_URL) {
   const encodedUrl = encodeURIComponent(url);
   const encodedText = encodeURIComponent(SHARE_TEXT);
   const encodedTitle = encodeURIComponent(SHARE_TITLE);
+  const encodedBluesky = encodeURIComponent(`${SHARE_TEXT} ${url}`);
+  const encodedMailBody = encodeURIComponent(`${SHARE_TEXT}\n\n${url}`);
   return {
     twitter: `https://twitter.com/intent/tweet?text=${encodedText}&url=${encodedUrl}`,
     linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`,
     reddit: `https://www.reddit.com/submit?url=${encodedUrl}&title=${encodedTitle}`,
+    facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
+    whatsapp: `https://wa.me/?text=${encodeURIComponent(`${SHARE_TEXT} ${url}`)}`,
+    telegram: `https://t.me/share/url?url=${encodedUrl}&text=${encodedText}`,
+    bluesky: `https://bsky.app/intent/compose?text=${encodedBluesky}`,
+    hackernews: `https://news.ycombinator.com/submitlink?u=${encodedUrl}&t=${encodedTitle}`,
+    email: `mailto:?subject=${encodedTitle}&body=${encodedMailBody}`,
   };
 }
 
