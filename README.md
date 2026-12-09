@@ -10,11 +10,11 @@ Find and reclaim heavy build caches — `node_modules`, `target`, `.next`, `dist
 
 > **Crate name:** [`rdevsweep`](https://crates.io/crates/rdevsweep) on crates.io (the `devsweep` crate name was already taken). Installing the crate provides the **`devsweep`** binary.
 
-![Hub overview](assets/screenshots/overview.png)
+![Hub overview](https://raw.githubusercontent.com/Arwindpianist/devsweep/main/assets/screenshots/overview.png)
 
-![Project tree](assets/screenshots/tree-view.png)
+![Project tree](https://raw.githubusercontent.com/Arwindpianist/devsweep/main/assets/screenshots/tree-view.png)
 
-![Delete confirmation](assets/screenshots/confirm-modal.png)
+![Delete confirmation](https://raw.githubusercontent.com/Arwindpianist/devsweep/main/assets/screenshots/confirm-modal.png)
 
 ## Features
 
@@ -49,22 +49,27 @@ Binary: `target/release/devsweep` (`.exe` on Windows)
 
 ```bash
 cargo run --release
+# or after install:
+devsweep
 ```
 
 ## Quick start
 
 ```bash
-cargo run
+devsweep
 ```
 
 Opens the hub. Browse folders (`b`), mark roots (`Space`), scan (`s` / Enter on Scan), then delete selected artifacts.
 
 ```bash
-cargo run -- --scan-mode parallel --all C:\Users\you\projects
-cargo run -- --delete-mode parallel --yes --min-days 30 D:\old
-cargo run -- --dry-run --json .
-cargo run -- --demo-screenshots
+devsweep --scan-mode parallel --all C:\Users\you\projects
+devsweep --delete-mode parallel --yes --min-days 30 D:\old
+devsweep --dry-run .
+devsweep --json .
+devsweep --demo-screenshots
 ```
+
+`--scan-mode` / `--delete-mode` on the CLI apply to the current run only. Use the TUI toggles (`p` / `D`) to persist preferences.
 
 ### Detected artifacts
 
@@ -103,10 +108,10 @@ In the TUI, press **`P`** or **`F12`** to save a crisp PNG of the current screen
 Regenerate marketing shots:
 
 ```bash
-cargo run -- --demo-screenshots
+devsweep --demo-screenshots
 ```
 
-Produces `overview.png`, `tree-view.png`, and `confirm-modal.png`.
+Writes `overview.png`, `tree-view.png`, and `confirm-modal.png` under `./assets/screenshots/` (current working directory), not the cargo registry cache.
 
 ## Performance notes
 

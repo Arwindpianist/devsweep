@@ -33,17 +33,29 @@ impl Default for RenderOptions {
     }
 }
 
-/// Prefer the crate's `assets/screenshots` when the source tree is present.
+/// Resolve a writable screenshots directory.
+///
+/// Prefer the live source tree when developing; otherwise write under the
+/// current working directory (never into the cargo registry cache).
 pub fn screenshots_dir() -> PathBuf {
-    let from_manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("assets")
-        .join("screenshots");
-    let repo_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    if repo_root.join("Cargo.toml").is_file() {
-        from_manifest
-    } else {
-        PathBuf::from("assets").join("screenshots")
+    let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let manifest_s = manifest.to_string_lossy();
+    let in_cargo_cache = manifest_s.contains(".cargo/registry")
+        || manifest_s.contains(".cargo\\registry")
+        || manifest_s.contains(".cargo/git")
+        || manifest_s.contains(".cargo\\git");
+
+    if !in_cargo_cache && manifest.join("Cargo.toml").is_file() {
+        return manifest.join("assets").join("screenshots");
     }
+
+    if let Ok(cwd) = std::env::current_dir() {
+        return cwd.join("assets").join("screenshots");
+    }
+
+    crate::config::app_dir()
+        .map(|d| d.join("screenshots"))
+        .unwrap_or_else(|_| PathBuf::from("screenshots"))
 }
 
 /// Write `buffer` to a timestamped PNG under [`screenshots_dir`].
@@ -274,8 +286,13 @@ fn civil_from_days(z: i64) -> (i32, u32, u32) {
     (y as i32, m as u32, d as u32)
 }
 
-/// Display path relative to the project when possible.
+/// Display path relative to cwd or the source tree when possible.
 pub fn display_path(path: &Path) -> String {
+    if let Ok(cwd) = std::env::current_dir() {
+        if let Ok(rel) = path.strip_prefix(&cwd) {
+            return rel.to_string_lossy().replace('\\', "/");
+        }
+    }
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     path.strip_prefix(&root)
         .map(|p| p.to_string_lossy().replace('\\', "/"))

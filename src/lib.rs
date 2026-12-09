@@ -37,24 +37,25 @@ Contact: arwin@arwindpianist.com\n\
 Homepage: https://devsweep.arwindpianist.com",
     after_help = "\
 EXAMPLES:
-  cargo run
+  devsweep
       Open the interactive hub + folder browser (recommended).
 
-  cargo run -- --scan-mode parallel --all C:\\Users\\you\\projects
-  cargo run -- --delete-mode parallel --yes --min-days 30 D:\\old
-  cargo run -- --scan-mode single --dry-run .
-  cargo run -- --demo-screenshots
-  cargo run --release
+  devsweep --scan-mode parallel --all ~/projects
+  devsweep --delete-mode parallel --yes --min-days 30 ~/old
+  devsweep --scan-mode single --dry-run .
+  devsweep --demo-screenshots
 
 SCAN MODE:
   single (default)   Sequential walkdir — safer on low-core / busy machines.
   parallel           jwalk + rayon — faster on huge trees; may spike CPU/disk I/O.
+  (CLI --scan-mode is session-only; TUI toggles persist to config.)
 
 DELETE MODE:
   single (default)   Remove one artifact at a time — safer on low-core / busy PCs.
   parallel           Concurrent removals (bounded pool) — faster on multi-core + SSD;
                      increases disk I/O and antivirus activity. Use at your own risk
                      on lower-compute machines.
+  (CLI --delete-mode is session-only; TUI toggles persist to config.)
 
 TUI (default):
   Browse folders, scan, then delete interactively.
@@ -99,12 +100,12 @@ pub struct Cli {
     #[arg(long)]
     pub tui: bool,
 
-    /// Filesystem walk strategy: `single` (safe default) or `parallel` (faster, heavier I/O).
+    /// Filesystem walk strategy for this run only (does not update saved config).
     /// WARNING: parallel can spike CPU/disk contention on low-core or busy machines.
     #[arg(long, value_enum)]
     pub scan_mode: Option<ScanMode>,
 
-    /// Deletion strategy: `single` (safe default) or `parallel` (concurrent, heavier I/O/AV).
+    /// Deletion strategy for this run only (does not update saved config).
     /// WARNING: parallel increases concurrent disk I/O and antivirus activity.
     #[arg(long, value_enum)]
     pub delete_mode: Option<DeleteMode>,
@@ -113,7 +114,7 @@ pub struct Cli {
     #[arg(long)]
     pub no_cache: bool,
 
-    /// Render marketing TUI screenshots into `assets/screenshots/` and exit.
+    /// Render marketing TUI screenshots into `./assets/screenshots/` (or cwd) and exit.
     #[arg(long)]
     pub demo_screenshots: bool,
 }
@@ -138,25 +139,23 @@ pub fn run() -> Result<()> {
     if cli.clean && cli.yes {
         bail!("use either --clean (interactive) or --yes (non-interactive), not both");
     }
+    if cli.json && (cli.yes || cli.clean) {
+        bail!("--json cannot be combined with --yes or --clean");
+    }
     if cli.tui && (cli.json || cli.yes || cli.dry_run || cli.clean) {
         bail!("--tui cannot be combined with --json, --yes, --dry-run, or --clean");
     }
 
     let mut cfg = config::load_config();
-    let mut cfg_dirty = false;
+    // CLI mode flags are session-only; TUI toggles persist via config.
     if let Some(mode) = cli.scan_mode {
         cfg.scan_mode = mode;
-        cfg_dirty = true;
     }
     if let Some(mode) = cli.delete_mode {
         cfg.delete_mode = mode;
-        cfg_dirty = true;
     }
     if cli.no_cache {
         cfg.size_cache = false;
-    }
-    if cfg_dirty {
-        let _ = config::save_config(&cfg);
     }
 
     if cfg.scan_mode == ScanMode::Parallel {
@@ -213,7 +212,7 @@ pub fn run() -> Result<()> {
     if cli.dry_run || !(cli.clean || cli.yes) {
         if cli.dry_run && !report.matches.is_empty() {
             println!(
-                "\nDry run only. Re-run with `cargo run` for the TUI, --clean for prompts, or --yes to delete all."
+                "\nDry run only. Re-run with `devsweep` for the TUI, --clean for prompts, or --yes to delete all."
             );
         }
         return Ok(());
@@ -244,9 +243,9 @@ fn validate_roots(paths: &[PathBuf]) -> Result<()> {
         if !path.exists() {
             bail!(
                 "path not found: {}\n\n\
-                 Tip: `cargo run devsweep` passes “devsweep” as a scan path.\n\
-                 Use `cargo run` or `cargo run --` to open the TUI,\n\
-                 or `cargo run -- C:\\real\\folder` to scan a real directory.",
+                 Tip: `devsweep some-folder` scans that folder.\n\
+                 Use `devsweep` with no args to open the TUI,\n\
+                 or `devsweep C:\\real\\folder` / `devsweep ~/projects`.",
                 path.display()
             );
         }

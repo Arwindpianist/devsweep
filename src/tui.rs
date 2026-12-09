@@ -2,12 +2,13 @@
 
 use std::collections::{HashMap, HashSet};
 use std::fs;
+use std::io::{stdin, stdout, IsTerminal};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, Receiver, TryRecvError};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use anyhow::{Context, Result};
+use anyhow::{bail, Context, Result};
 use crossterm::event::{self, Event, KeyCode, KeyEventKind};
 use ratatui::backend::TestBackend;
 use ratatui::layout::{Alignment, Constraint, Flex, Layout, Margin, Rect};
@@ -105,8 +106,8 @@ impl HubAction {
                 format!("   Scan queued folders      [{}]", app.queued_roots.len())
             }
             Self::ScanWholePc => {
-                let drives = list_windows_drives().len();
-                format!("   Scan entire PC           ⚠ all drives [{drives}]")
+                let roots = list_system_roots().len();
+                format!("   Scan entire PC           ⚠ system roots [{roots}]")
             }
             Self::CycleScanMode => {
                 let warn = if app.scan_mode == ScanMode::Parallel {
@@ -262,7 +263,7 @@ impl FolderPicker {
 
     fn refresh(&mut self) {
         self.entries = match &self.cwd {
-            None => list_windows_drives(),
+            None => list_system_roots(),
             Some(dir) => list_subdirs(dir),
         };
         self.apply_filter_keep_selection();
@@ -270,7 +271,7 @@ impl FolderPicker {
 
     fn refresh_select_first(&mut self) {
         self.entries = match &self.cwd {
-            None => list_windows_drives(),
+            None => list_system_roots(),
             Some(dir) => list_subdirs(dir),
         };
         self.select_first();
@@ -408,6 +409,14 @@ pub fn run(
     include_all: bool,
     cfg: AppConfig,
 ) -> Result<()> {
+    if !stdin().is_terminal() || !stdout().is_terminal() {
+        bail!(
+            "devsweep's TUI requires an interactive terminal (TTY).\n\
+             Run it in a terminal app, or use non-TUI flags such as \
+             `--dry-run`, `--json`, `--clean`, or `--yes`."
+        );
+    }
+
     let mut terminal = ratatui::init();
     let result = run_app(&mut terminal, initial_roots, min_days, include_all, cfg);
     ratatui::restore();
@@ -1062,15 +1071,15 @@ impl App {
                 ));
             }
             KeyCode::Enter | KeyCode::Char('y') | KeyCode::Char('Y') => {
-                let drives = list_windows_drives();
-                if drives.is_empty() {
+                let roots = list_system_roots();
+                if roots.is_empty() {
                     self.mode = Mode::Hub;
                     self.status = Some((
                         Style::default().fg(DANGER),
-                        "No drives found to scan.".into(),
+                        "No system roots found to scan.".into(),
                     ));
                 } else {
-                    self.prompt_scan(drives, false);
+                    self.prompt_scan(roots, false);
                 }
             }
             _ => {}
@@ -1296,11 +1305,11 @@ impl App {
                 }
             }
             HubAction::ScanWholePc => {
-                let drives = list_windows_drives();
-                if drives.is_empty() {
+                let roots = list_system_roots();
+                if roots.is_empty() {
                     self.status = Some((
                         Style::default().fg(DANGER),
-                        "No drives found to scan.".into(),
+                        "No system roots found to scan.".into(),
                     ));
                 } else {
                     self.mode = Mode::WholePcConfirm;
@@ -1371,14 +1380,7 @@ impl App {
             KeyCode::Char('/') | KeyCode::Char('f') => self.picker.filter_focused = true,
             KeyCode::Char(' ') => self.picker.toggle_mark_selected(),
             KeyCode::Char('c') => {
-                #[cfg(windows)]
-                {
-                    self.picker = FolderPicker::open_computer();
-                }
-                #[cfg(not(windows))]
-                {
-                    self.picker = FolderPicker::open(PathBuf::from("/"));
-                }
+                self.picker = FolderPicker::open_computer();
             }
             KeyCode::Char('h') => {
                 if let Ok(home) = std::env::var("USERPROFILE").or_else(|_| std::env::var("HOME")) {
@@ -2026,7 +2028,7 @@ impl App {
         .areas::<4>(area);
 
         let location = match &self.picker.cwd {
-            None => "This PC (drives)".to_string(),
+            None => "This PC (system roots)".to_string(),
             Some(p) => p.display().to_string(),
         };
         let filter_style = if self.picker.filter_focused {
@@ -2070,7 +2072,7 @@ impl App {
         let visible = self.picker.visible();
         let items: Vec<ListItem> = if visible.is_empty() {
             vec![ListItem::new(Line::from(Span::styled(
-                "  (no folders here — Backspace to go up, c for drives)",
+                "  (no folders here — Backspace to go up, c for system roots)",
                 Style::default().fg(MUTED),
             )))]
         } else {
@@ -2374,11 +2376,11 @@ impl App {
         let popup = centered_rect(area, 74, 62);
         frame.render_widget(Clear, popup);
 
-        let drives = list_windows_drives();
-        let drive_list = if drives.is_empty() {
+        let roots = list_system_roots();
+        let roots_list = if roots.is_empty() {
             "(none found)".into()
         } else {
-            join_roots(&drives)
+            join_roots(&roots)
         };
 
         let block = Block::default()
@@ -2399,16 +2401,16 @@ impl App {
 
         let body = Paragraph::new(vec![
             Line::from(Span::styled(
-                "⚠ This walks every drive on this machine.",
+                "⚠ This walks system roots on this machine.",
                 Style::default().fg(WARN).add_modifier(Modifier::BOLD),
             )),
             Line::from(""),
             Line::from(Span::styled(
-                format!("Drives ({})", drives.len()),
+                format!("Roots ({})", roots.len()),
                 Style::default().fg(ACCENT).add_modifier(Modifier::BOLD),
             )),
             Line::from(Span::styled(
-                truncate(&drive_list, 64),
+                truncate(&roots_list, 64),
                 Style::default().fg(TEXT),
             )),
             Line::from(""),
@@ -2811,15 +2813,36 @@ fn list_subdirs(dir: &Path) -> Vec<PathBuf> {
     entries
 }
 
-fn list_windows_drives() -> Vec<PathBuf> {
-    let mut drives = Vec::new();
-    for letter in b'A'..=b'Z' {
-        let path = PathBuf::from(format!("{}:\\", letter as char));
-        if path.exists() {
-            drives.push(path);
+/// Top-level browse / whole-PC scan roots for the current OS.
+fn list_system_roots() -> Vec<PathBuf> {
+    #[cfg(windows)]
+    {
+        let mut drives = Vec::new();
+        for letter in b'A'..=b'Z' {
+            let path = PathBuf::from(format!("{}:\\", letter as char));
+            if path.exists() {
+                drives.push(path);
+            }
         }
+        drives
     }
-    drives
+    #[cfg(not(windows))]
+    {
+        let mut roots = Vec::new();
+        for candidate in ["/", "/home", "/Users", "/mnt", "/media", "/Volumes"] {
+            let path = PathBuf::from(candidate);
+            if path.is_dir() && !roots.iter().any(|r| r == &path) {
+                roots.push(path);
+            }
+        }
+        if let Ok(home) = std::env::var("HOME") {
+            let home = PathBuf::from(home);
+            if home.is_dir() && !roots.iter().any(|r| r == &home) {
+                roots.push(home);
+            }
+        }
+        roots
+    }
 }
 
 fn join_roots(roots: &[PathBuf]) -> String {
